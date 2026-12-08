@@ -1,0 +1,17 @@
+{
+  "name": "github-pages-blog",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "个人博客与论文分享站：零依赖构建，免费托管在 GitHub Pages",
+  "scripts": {
+    "build": "node src/build.mjs",
+    "build:drafts": "node src/build.mjs --drafts",
+    "dev": "node tools/serve.mjs",
+    "new": "node tools/new-post.mjs",
+    "check": "node tools/check-links.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

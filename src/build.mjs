@@ -1,0 +1,288 @@
+#!/usr/bin/env node
+/**
+ * 构建脚本：读取 src/content 下的 Markdown，输出静态站点到 docs/。
+ *
+ *   node src/build.mjs            正常构建
+ *   node src/build.mjs --drafts   连同 draft: true 的条目一起构建
+ */
+
+import { promises as fs } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { parseFrontMatter } from './lib/frontmatter.mjs';
+import { renderMarkdown, plainText } from './lib/markdown.mjs';
+import {
+  renderHome,
+  renderBlogIndex,
+  renderPost,
+  renderPapersIndex,
+  renderPaper,
+  renderAbout,
+  render404,
+  renderFeed,
+  renderSitemap,
+  renderSearchIndex,
+  withBaseFactory,
+} from './lib/render.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, '..');
+const contentDir = path.join(root, 'src', 'content');
+const assetDir = path.join(root, 'src', 'assets');
+const outDir = path.join(root, 'docs');
+const showDrafts = process.argv.includes('--drafts');
+
+const logger = {
+  info: (message) => console.log(`  ${message}`),
+  warn: (message) => console.warn(`  ⚠ ${message}`),
+  title: (message) => console.log(`\n${message}`),
+};
+
+async function readConfig() {
+  const raw = await fs.readFile(path.join(root, 'site.config.json'), 'utf8');
+  const config = JSON.parse(raw);
+  if (config.baseUrl === '/') config.baseUrl = '';
+  config.baseUrl = String(config.baseUrl || '').replace(/\/+$/, '');
+  return config;
+}
+
+async function readMarkdownDir(dir) {
+  let entries = [];
+  try {
+    entries = await fs.readdir(dir, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+  const files = entries.filter((entry) => entry.isFile() && entry.name.endsWith('.md'));
+  const documents = [];
+  for (const file of files) {
+    const fullPath = path.join(dir, file.name);
+    const raw = await fs.readFile(fullPath, 'utf8');
+    const { data, body } = parseFrontMatter(raw);
+    documents.push({ ...data, body, file: file.name });
+  }
+  return documents;
+}
+
+function slugFromFile(filename) {
+  const base = filename.replace(/\.md$/, '');
+  const dated = /^(\d{4}-\d{2}-\d{2})-(.*)$/.exec(base);
+  if (dated) return { slug: dated[2], dateFromName: dated[1] };
+  return { slug: base, dateFromName: null };
+}
+
+function normalizeDate(value) {
+  if (!value) return '';
+  return String(value).slice(0, 10);
+}
+
+function dedupeSlugs(items) {
+  const seen = new Map();
+  for (const item of items) {
+    if (seen.has(item.slug)) {
+      logger.warn(`slug 重复："${item.slug}"（${item.file}），已自动加后缀`);
+      let suffix = 2;
+      while (seen.has(`${item.slug}-${suffix}`)) suffix += 1;
+      item.slug = `${item.slug}-${suffix}`;
+    }
+    seen.set(item.slug, true);
+  }
+}
+
+async function loadPosts() {
+  const documents = await readMarkdownDir(path.join(contentDir, 'posts'));
+  const posts = [];
+
+  for (const doc of documents) {
+    const { slug, dateFromName } = slugFromFile(doc.file);
+    if (doc.draft === true && !showDrafts) continue;
+    const date = normalizeDate(doc.date) || dateFromName || '';
+    if (!date) logger.warn(`文章 "${doc.file}" 缺少 date，将无法按时间排序`);
+
+    const body = doc.body || '';
+    posts.push({
+      slug,
+      title: doc.title || slug,
+      date,
+      updated: normalizeDate(doc.updated),
+      tags: Array.isArray(doc.tags) ? doc.tags : [],
+      summary: doc.summary || plainText(body).slice(0, 110),
+      body,
+      html: renderMarkdown(body),
+      file: doc.file,
+    });
+  }
+
+  dedupeSlugs(posts);
+  posts.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  return posts;
+}
+
+async function loadPapers() {
+  const documents = await readMarkdownDir(path.join(contentDir, 'papers'));
+  const papers = [];
+
+  for (const doc of documents) {
+    const { slug } = slugFromFile(doc.file);
+    if (doc.draft === true && !showDrafts) continue;
+    const body = doc.body || '';
+    const year = doc.year
+      ? String(doc.year)
+      : normalizeDate(doc.date).slice(0, 4) || '';
+
+    papers.push({
+      slug,
+      title: doc.title || slug,
+      authors: Array.isArray(doc.authors) ? doc.authors.join('、') : doc.authors || '',
+      venue: doc.venue || '',
+      year,
+      date: normalizeDate(doc.date) || (year ? `${year}-01-01` : ''),
+      tags: Array.isArray(doc.tags) ? doc.tags : [],
+      summary: doc.summary || plainText(body).slice(0, 120),
+      pdf: doc.pdf || '',
+      arxiv: doc.arxiv || '',
+      doi: doc.doi || '',
+      code: doc.code || '',
+      body,
+      html: renderMarkdown(body),
+      file: doc.file,
+    });
+  }
+
+  dedupeSlugs(papers);
+  papers.sort((a, b) => {
+    if (a.year !== b.year) return a.year < b.year ? 1 : -1;
+    return a.date < b.date ? 1 : a.date > b.date ? -1 : 0;
+  });
+  return papers;
+}
+
+async function loadAbout() {
+  const docs = await readMarkdownDir(path.join(contentDir, 'pages'));
+  const about = docs.find((doc) => doc.file === 'about.md');
+  if (!about) {
+    return { title: '关于', html: '<p>还没有写「关于」页面。</p>' };
+  }
+  return {
+    title: about.title || '关于',
+    html: renderMarkdown(about.body || ''),
+  };
+}
+
+async function copyAssets() {
+  await fs.rm(path.join(outDir, 'assets'), { recursive: true, force: true });
+  await fs.cp(assetDir, path.join(outDir, 'assets'), { recursive: true });
+}
+
+async function writePage(relativePath, html) {
+  const clean = relativePath.replace(/^\/+|\/+$/g, '');
+  const target = clean.endsWith('.html')
+    ? path.join(outDir, clean)
+    : path.join(outDir, clean, 'index.html');
+  await fs.mkdir(path.dirname(target), { recursive: true });
+  await fs.writeFile(target, html, 'utf8');
+}
+
+function collectTags(items) {
+  const counts = new Map();
+  for (const item of items) {
+    for (const tag of item.tags || []) {
+      counts.set(tag, (counts.get(tag) || 0) + 1);
+    }
+  }
+  return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([tag]) => tag);
+}
+
+async function main() {
+  const started = Date.now();
+  const config = await readConfig();
+  const withBase = withBaseFactory(config.baseUrl);
+
+  logger.title('读取内容');
+  const posts = await loadPosts();
+  const papers = await loadPapers();
+  const about = await loadAbout();
+  logger.info(`文章 ${posts.length} 篇，论文 ${papers.length} 条`);
+
+  logger.title('生成页面');
+  await fs.rm(outDir, { recursive: true, force: true });
+  await fs.mkdir(outDir, { recursive: true });
+  await copyAssets();
+
+  await writePage('index.html', renderHome({ config, posts, papers }));
+
+  await writePage(
+    'blog',
+    renderBlogIndex({ config, posts, allTags: collectTags(posts) })
+  );
+  for (const [index, post] of posts.entries()) {
+    // posts 为倒序，index-1 是更新的文章，index+1 是更旧的文章
+    await writePage(
+      `blog/${post.slug}`,
+      renderPost({ config, post, prev: posts[index - 1], next: posts[index + 1] })
+    );
+  }
+
+  await writePage(
+    'papers',
+    renderPapersIndex({ config, papers, allTags: collectTags(papers) })
+  );
+  for (const paper of papers) {
+    const siblings = papers
+      .filter((item) => {
+        if (item.slug === paper.slug) return false;
+        return (item.tags || []).some((tag) => (paper.tags || []).includes(tag));
+      })
+      .slice(0, 5);
+    await writePage(`papers/${paper.slug}`, renderPaper({ config, paper, siblings }));
+  }
+
+  await writePage('about', renderAbout({ config, html: about.html, title: about.title }));
+  await writePage('404.html', render404({ config }));
+
+  logger.title('生成附属文件');
+  await fs.writeFile(path.join(outDir, 'feed.xml'), renderFeed({ config, posts }), 'utf8');
+  await fs.writeFile(
+    path.join(outDir, 'sitemap.xml'),
+    renderSitemap({
+      config,
+      paths: [
+        { path: '/' },
+        { path: '/blog/' },
+        ...posts.map((post) => ({ path: `/blog/${post.slug}/`, lastmod: post.date })),
+        { path: '/papers/' },
+        ...papers.map((paper) => ({ path: `/papers/${paper.slug}/`, lastmod: paper.date })),
+        { path: '/about/' },
+      ],
+    }),
+    'utf8'
+  );
+  await fs.writeFile(path.join(outDir, 'search.json'), renderSearchIndex({ config, posts, papers }), 'utf8');
+  await fs.writeFile(
+    path.join(outDir, 'robots.txt'),
+    `User-agent: *\nAllow: /\nSitemap: ${String(config.url || '').replace(/\/+$/, '')}${withBase(
+      '/sitemap.xml'
+    )}\n`,
+    'utf8'
+  );
+  // 告诉 GitHub Pages 不要用 Jekyll 处理产物
+  await fs.writeFile(path.join(outDir, '.nojekyll'), '', 'utf8');
+
+  if (config.cname) {
+    await fs.writeFile(path.join(outDir, 'CNAME'), `${config.cname}\n`, 'utf8');
+  }
+
+  logger.title('构建完成');
+  logger.info(`输出目录：${path.relative(root, outDir)}`);
+  logger.info(`耗时：${Date.now() - started} ms`);
+
+  if (String(config.url || '').includes('yourname') || String(config.author || '').includes('你的名字')) {
+    logger.warn('site.config.json 还是示例内容，记得改成你自己的信息（url / author / title）。');
+  }
+}
+
+main().catch((error) => {
+  console.error('\n构建失败：', error);
+  process.exitCode = 1;
+});

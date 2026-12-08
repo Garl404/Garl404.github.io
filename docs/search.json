@@ -1,0 +1,75 @@
+{
+  "entries": [
+    {
+      "type": "文章",
+      "title": "你好，世界",
+      "url": "/blog/hello-world/",
+      "date": "2026-12-08",
+      "summary": "第一篇文章，聊聊为什么值得拥有一个自己的网站，以及这个站点是怎么搭起来的。",
+      "tags": [
+        "随笔",
+        "开始"
+      ]
+    },
+    {
+      "type": "文章",
+      "title": "用 GitHub Pages 免费托管一个博客：完整流程",
+      "url": "/blog/github-pages-guide/",
+      "date": "2026-11-18",
+      "summary": "从零开始：建仓库、打开 Pages、绑定域名，以及那些容易踩的坑。",
+      "tags": [
+        "教程",
+        "GitHub",
+        "静态站点"
+      ]
+    },
+    {
+      "type": "文章",
+      "title": "我做论文阅读笔记的一套流程",
+      "url": "/blog/paper-note-workflow/",
+      "date": "2026-10-05",
+      "summary": "从\"读完就忘\"到\"能复述、能引用、能上手\"，中间差的不是记忆力，而是笔记的结构。",
+      "tags": [
+        "方法论",
+        "科研",
+        "阅读"
+      ]
+    },
+    {
+      "type": "论文",
+      "title": "BERT - Pre-training of Deep Bidirectional Transformers",
+      "url": "/papers/bert-pretraining/",
+      "date": "2019",
+      "summary": "用双向 Transformer 做大规模无监督预训练，再微调即可在 11 项 NLP 任务上刷新纪录。",
+      "tags": [
+        "BERT",
+        "预训练",
+        "表示学习"
+      ]
+    },
+    {
+      "type": "论文",
+      "title": "Attention Is All You Need",
+      "url": "/papers/attention-is-all-you-need/",
+      "date": "2017",
+      "summary": "用纯注意力机制替换循环与卷积，提出 Transformer，成为此后几乎所有大模型的基础架构。",
+      "tags": [
+        "Transformer",
+        "注意力机制",
+        "NLP"
+      ]
+    },
+    {
+      "type": "论文",
+      "title": "Deep Residual Learning for Image Recognition",
+      "url": "/papers/resnet/",
+      "date": "2016",
+      "summary": "残差连接让极深网络的优化变得容易，152 层 ResNet 拿下 ILSVRC 2015 冠军。",
+      "tags": [
+        "ResNet",
+        "计算机视觉",
+        "残差连接"
+      ]
+    }
+  ]
+}

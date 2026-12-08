@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>你的名字的笔记本</title>
+    <link>https://yourname.github.io/</link>
+    <description>一个用 GitHub Pages 免费托管的个人博客：技术文章、阅读笔记与论文分享。</description>
+    <language>zh-CN</language>
+    <atom:link href="https://yourname.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>你好，世界</title>
+      <link>https://yourname.github.io/blog/hello-world/</link>
+      <guid isPermaLink="true">https://yourname.github.io/blog/hello-world/</guid>
+      <pubDate>Mon, 07 Dec 2026 16:00:00 +0800</pubDate>
+      <description>第一篇文章，聊聊为什么值得拥有一个自己的网站，以及这个站点是怎么搭起来的。</description>
+    </item>
+    <item>
+      <title>用 GitHub Pages 免费托管一个博客：完整流程</title>
+      <link>https://yourname.github.io/blog/github-pages-guide/</link>
+      <guid isPermaLink="true">https://yourname.github.io/blog/github-pages-guide/</guid>
+      <pubDate>Tue, 17 Nov 2026 16:00:00 +0800</pubDate>
+      <description>从零开始：建仓库、打开 Pages、绑定域名，以及那些容易踩的坑。</description>
+    </item>
+    <item>
+      <title>我做论文阅读笔记的一套流程</title>
+      <link>https://yourname.github.io/blog/paper-note-workflow/</link>
+      <guid isPermaLink="true">https://yourname.github.io/blog/paper-note-workflow/</guid>
+      <pubDate>Sun, 04 Oct 2026 16:00:00 +0800</pubDate>
+      <description>从&quot;读完就忘&quot;到&quot;能复述、能引用、能上手&quot;，中间差的不是记忆力，而是笔记的结构。</description>
+    </item>
+  </channel>
+</rss>
