@@ -1,4 +1,4 @@
-/* 主题切换 + 列表筛选，纯原生实现，无依赖。 */
+/* 主题切换 + 列表筛选 + 快捷键，纯原生实现，无依赖。 */
 (function () {
   'use strict';
 
@@ -8,6 +8,14 @@
     var explicit = document.documentElement.dataset.theme;
     if (explicit === 'dark' || explicit === 'light') return explicit;
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+
+  function updateLabel(theme) {
+    var button = document.querySelector('.theme-toggle');
+    if (button) {
+      button.setAttribute('aria-label', theme === 'dark' ? '切换到浅色模式' : '切换到深色模式');
+      button.setAttribute('title', theme === 'dark' ? '切换到浅色模式' : '切换到深色模式');
+    }
   }
 
   function applyTheme(theme) {
@@ -20,21 +28,30 @@
     updateLabel(theme);
   }
 
-  function updateLabel(theme) {
-    var button = document.getElementById('theme-toggle');
-    if (button) {
-      button.setAttribute('aria-label', theme === 'dark' ? '切换到浅色模式' : '切换到深色模式');
-    }
-  }
-
   function initTheme() {
-    var button = document.getElementById('theme-toggle');
+    var button = document.querySelector('.theme-toggle');
     if (!button) return;
     // 默认跟随系统；只有用户手动切换过才写死主题，
     // 所以这里不把当前系统偏好写进 localStorage。
     updateLabel(currentTheme());
     button.addEventListener('click', function () {
       applyTheme(currentTheme() === 'dark' ? 'light' : 'dark');
+    });
+  }
+
+  function initSearchShortcut() {
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
+      var active = document.activeElement;
+      var tag = active && active.tagName ? active.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || (active && active.isContentEditable)) return;
+
+      var input = document.querySelector('.gh-search input');
+      if (input) {
+        event.preventDefault();
+        input.focus();
+        input.select();
+      }
     });
   }
 
@@ -48,9 +65,18 @@
     var hint = document.getElementById('empty-hint');
     var params = new URLSearchParams(window.location.search);
     var activeTag = params.get('tag') || '';
+    var keywordFromUrl = params.get('q') || '';
+
+    if (input && keywordFromUrl) input.value = keywordFromUrl;
 
     function normalize(text) {
       return String(text || '').toLowerCase();
+    }
+
+    function visibleCount() {
+      return items.filter(function (item) {
+        return !item.hidden;
+      }).length;
     }
 
     function apply() {
@@ -59,11 +85,11 @@
 
       items.forEach(function (item) {
         var haystack = normalize(item.getAttribute('data-search'));
-        var tags = item.querySelectorAll('.tag');
+        var tags = item.querySelectorAll('.topic');
         var hasTag =
           !activeTag ||
-          Array.prototype.some.call(tags, function (tag) {
-            return normalize(tag.textContent) === normalize(activeTag);
+          Array.prototype.some.call(tags, function (topic) {
+            return normalize(topic.textContent) === normalize(activeTag);
           });
         var matched = hasTag && (!keyword || haystack.indexOf(keyword) !== -1);
         item.hidden = !matched;
@@ -76,6 +102,7 @@
       });
 
       if (hint) hint.hidden = visible !== 0;
+      return visible;
     }
 
     pills.forEach(function (pill) {
@@ -86,8 +113,11 @@
         });
         params.set('tag', activeTag);
         var query = params.toString();
-        var next = window.location.pathname + (query ? '?' + query : '');
-        window.history.replaceState(null, '', next);
+        window.history.replaceState(
+          null,
+          '',
+          window.location.pathname + (query ? '?' + query : '')
+        );
         apply();
       });
 
@@ -109,10 +139,15 @@
     }
 
     apply();
+    if (!visibleCount()) {
+      /* 全部被过滤掉时，滚动到提示信息，避免用户以为页面坏了 */
+      if (hint && hint.scrollIntoView) hint.scrollIntoView({ block: 'nearest' });
+    }
   }
 
   function init() {
     initTheme();
+    initSearchShortcut();
     initFilter();
   }
 

@@ -1,5 +1,6 @@
 /**
- * 页面模板：把数据渲染成完整的 HTML 字符串。
+ * 页面模板（GitHub 风格）。
+ *
  * 所有内部链接都经过 withBase()，因此仓库名带路径
  * （https://用户名.github.io/仓库名/）时也能正常工作。
  */
@@ -16,8 +17,6 @@ export function absoluteUrlFactory(config) {
   const origin = String(config.url || '').replace(/\/+$/, '');
   return (path = '/') => `${origin}${withBase(path)}`;
 }
-
-const MONTHS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
 
 export function formatDate(value) {
   if (!value) return '';
@@ -48,21 +47,65 @@ export function readingTime(markdown = '') {
   return Math.max(1, Math.round(minutes || 1));
 }
 
-function tagChips(tags = [], withBase = (p) => p) {
+/* ------------------------------------------------------------------ */
+/* 图标（16px 线性图标，参考 octicon 的视觉重量）                        */
+/* ------------------------------------------------------------------ */
+
+const ICON_PATHS = {
+  home: '<path d="M2.5 7.2 8 2.5l5.5 4.7M4 6.5V13h8V6.5"/>',
+  book: '<path d="M3 3.5h4a2 2 0 0 1 2 2V13a1.6 1.6 0 0 0-1.6-1.6H3zM13 3.5H9a2 2 0 0 0-2 2V13a1.6 1.6 0 0 1 1.6-1.6H13z"/>',
+  repo: '<path d="M3.5 3.5h7l2 2v7h-9z"/><path d="M5.5 3.5v9M8 8h2.5"/>',
+  person: '<circle cx="8" cy="5.6" r="2.4"/><path d="M3.2 13.2c.5-2.2 2.4-3.5 4.8-3.5s4.3 1.3 4.8 3.5"/>',
+  star: '<path d="m8 2.6 1.7 3.5 3.8.5-2.8 2.7.7 3.8L8 11.3l-3.4 1.8.7-3.8L2.5 6.6l3.8-.5z"/>',
+  mail: '<rect x="2.5" y="4" width="11" height="8" rx="1.2"/><path d="m3 4.6 5 3.6 5-3.6"/>',
+  location: '<path d="M8 14s4.2-4 4.2-6.6A4.2 4.2 0 0 0 3.8 7.4C3.8 10 8 14 8 14z"/><circle cx="8" cy="7.3" r="1.5"/>',
+  link: '<path d="M6.4 9.6 9.6 6.4M6.9 4.6l1-1a2.4 2.4 0 0 1 3.4 3.4l-1 1M9.1 11.4l-1 1a2.4 2.4 0 0 1-3.4-3.4l1-1"/>',
+  search: '<circle cx="7.2" cy="7.2" r="4.2"/><path d="m10.4 10.4 3 3"/>',
+  sun: '<circle cx="8" cy="8" r="3"/><path d="M8 1.8v1.4M8 12.8v1.4M1.8 8h1.4M12.8 8h1.4M3.6 3.6l1 1M11.4 11.4l1 1M12.4 3.6l-1 1M4.6 11.4l-1 1"/>',
+  moon: '<path d="M13 9.4A5.4 5.4 0 0 1 6.6 3 5.6 5.6 0 1 0 13 9.4z"/>',
+  arrow: '<path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/>',
+  tag: '<path d="M8.4 2.6H13v4.6l-5.8 5.8-4.6-4.6z"/><circle cx="10.8" cy="4.9" r=".9"/>',
+  chevron: '<path d="m6 4 4 4-4 4"/>',
+  calendar: '<rect x="2.5" y="3.5" width="11" height="10" rx="1.4"/><path d="M2.5 6.5h11M5.5 2.2v2.4M10.5 2.2v2.4"/>',
+  commit: '<circle cx="8" cy="8" r="2.2"/><path d="M8 2v3.6M8 10.4V14"/>',
+};
+
+function icon(name, className = '') {
+  const path = ICON_PATHS[name] || ICON_PATHS.book;
+  return `<svg class="icon${className ? ` ${className}` : ''}" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${path}</svg>`;
+}
+
+/* 标签配色：模拟 GitHub 语言的彩色圆点 */
+const TAG_COLORS = ['#58a6ff', '#3fb950', '#bc8cff', '#d29922', '#ff7b72', '#79c0ff', '#56d364', '#ffa657'];
+
+function tagColor(tag = '') {
+  let hash = 0;
+  for (let i = 0; i < tag.length; i++) hash = (hash * 31 + tag.charCodeAt(i)) % 9973;
+  return TAG_COLORS[hash % TAG_COLORS.length];
+}
+
+function labelChips(tags = [], withBase = (p) => p, { link = true } = {}) {
   if (!tags || !tags.length) return '';
-  return `<ul class="tags">${tags
-    .map(
-      (tag) =>
-        `<li><a class="tag" href="${withBase(`/blog/?tag=${encodeURIComponent(tag)}`)}">${escapeHtml(
-          tag
-        )}</a></li>`
-    )
-    .join('')}</ul>`;
+  return `<div class="topics">${tags
+    .map((tag) => {
+      const text = `<span class="topic-dot" style="background:${tagColor(tag)}"></span>${escapeHtml(tag)}`;
+      return link
+        ? `<a class="topic" href="${withBase(`/blog/?tag=${encodeURIComponent(tag)}`)}">${text}</a>`
+        : `<span class="topic">${text}</span>`;
+    })
+    .join('')}</div>`;
 }
 
 /* ------------------------------------------------------------------ */
 /* 布局                                                                */
 /* ------------------------------------------------------------------ */
+
+const TAB_ICONS = {
+  '/': 'home',
+  '/blog/': 'book',
+  '/papers/': 'repo',
+  '/about/': 'person',
+};
 
 export function layout({
   config,
@@ -82,7 +125,7 @@ export function layout({
   const desc = description || config.description || '';
   const canonical = absolute(path);
   const nav = config.nav || [
-    { label: '首页', path: '/' },
+    { label: '概述', path: '/' },
     { label: '博客', path: '/blog/' },
     { label: '论文', path: '/papers/' },
     { label: '关于', path: '/about/' },
@@ -91,35 +134,26 @@ export function layout({
   const isActive = (itemPath) =>
     itemPath === '/' ? path === '/' : path === itemPath || path.startsWith(itemPath);
 
-  const navHtml = nav
-    .map(
-      (item) =>
-        `<a class="nav-link${isActive(item.path) ? ' is-active' : ''}" href="${withBase(
-          item.path
-        )}"${isActive(item.path) ? ' aria-current="page"' : ''}>${escapeHtml(item.label)}</a>`
-    )
+  const tabsHtml = nav
+    .map((item) => {
+      const active = isActive(item.path);
+      return `<a class="gh-tab${active ? ' is-active' : ''}" href="${withBase(item.path)}" title="${escapeHtml(
+        item.label
+      )}" aria-label="${escapeHtml(item.label)}"${
+        active ? ' aria-current="page"' : ''
+      }>${icon(TAB_ICONS[item.path] || 'book')}<span>${escapeHtml(item.label)}</span></a>`;
+    })
     .join('');
 
-  const socialLinks = [];
+  const footerLinks = [`<a href="${withBase('/feed.xml')}">RSS</a>`];
   if (config.social?.github) {
-    socialLinks.push(
+    footerLinks.unshift(
       `<a href="${escapeHtml(config.social.github)}" rel="noopener" target="_blank">GitHub</a>`
     );
   }
-  if (config.social?.scholar) {
-    socialLinks.push(
-      `<a href="${escapeHtml(config.social.scholar)}" rel="noopener" target="_blank">Google Scholar</a>`
-    );
-  }
-  if (config.social?.orcid) {
-    socialLinks.push(
-      `<a href="${escapeHtml(config.social.orcid)}" rel="noopener" target="_blank">ORCID</a>`
-    );
-  }
   if (config.email) {
-    socialLinks.push(`<a href="mailto:${escapeHtml(config.email)}">邮箱</a>`);
+    footerLinks.push(`<a href="mailto:${escapeHtml(config.email)}">邮箱</a>`);
   }
-  socialLinks.push(`<a href="${withBase('/feed.xml')}">RSS</a>`);
 
   return `<!DOCTYPE html>
 <html lang="${escapeHtml(config.lang || 'zh-CN')}" data-theme="auto">
@@ -137,13 +171,11 @@ export function layout({
 <meta property="og:url" content="${canonical}">
 ${publishedTime ? `<meta property="article:published_time" content="${escapeHtml(publishedTime)}">` : ''}
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="${withBase('/assets/favicon.svg')}" type="image/svg+xml">
 <link rel="stylesheet" href="${withBase('/assets/css/style.css')}">
-<link rel="alternate" type="application/rss+xml" title="${escapeHtml(siteTitle)}" href="${withBase(
-    '/feed.xml'
-  )}">
+<link rel="alternate" type="application/rss+xml" title="${escapeHtml(siteTitle)}" href="${withBase('/feed.xml')}">
 <script>
   (function () {
     try {
@@ -156,31 +188,45 @@ ${extraHead}
 </head>
 <body class="${escapeHtml(bodyClass)}">
 <a class="skip-link" href="#main">跳到正文</a>
-<header class="site-header">
-  <div class="container header-inner">
-    <a class="brand" href="${withBase('/')}">
-      <span class="brand-mark" aria-hidden="true">${
-        escapeHtml((config.author || siteTitle).slice(0, 1))
-      }</span>
-      <span class="brand-text">${escapeHtml(siteTitle)}</span>
+<div class="ambient" aria-hidden="true"></div>
+
+<header class="gh-header">
+  <div class="gh-header-inner">
+    <a class="gh-brand" href="${withBase('/')}" aria-label="${escapeHtml(siteTitle)} 首页">
+      <img class="gh-mark" src="${withBase('/assets/favicon.svg')}" alt="" width="24" height="24">
+      <span class="gh-brand-name">${escapeHtml(config.author || siteTitle)}</span>
     </a>
-    <nav class="site-nav" aria-label="主导航">${navHtml}</nav>
-    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色模式">
-      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
-      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+
+    <nav class="gh-tabs" aria-label="主导航">${tabsHtml}</nav>
+
+    <form class="gh-search" action="${withBase('/blog/')}" method="get" role="search">
+      ${icon('search')}
+      <input type="search" name="q" placeholder="搜索文章与论文" aria-label="搜索文章与论文" autocomplete="off">
+      <kbd>/</kbd>
+    </form>
+
+    <button class="icon-button theme-toggle" type="button" aria-label="切换深色模式">
+      <span class="icon-sun">${icon('sun')}</span>
+      <span class="icon-moon">${icon('moon')}</span>
     </button>
   </div>
 </header>
-<main id="main" class="container">
+
+<main id="main" class="page ${escapeHtml(bodyClass)}">
 ${content}
 </main>
-<footer class="site-footer">
-  <div class="container footer-inner">
-    <p>© ${new Date().getFullYear()} ${escapeHtml(config.author || siteTitle)}。内容采用 CC BY-NC-SA 4.0 许可。</p>
-    <p class="footer-links">${socialLinks.join('<span aria-hidden="true">·</span>')}</p>
-    <p class="footer-note">${escapeHtml(config.footerNote || '由静态站点生成器构建，托管于 GitHub Pages。')}</p>
+
+<footer class="gh-footer">
+  <div class="gh-footer-inner">
+    <p class="gh-footer-left">
+      <img class="footer-mark" src="${withBase('/assets/favicon.svg')}" alt="" width="16" height="16">
+      © ${new Date().getFullYear()} ${escapeHtml(config.author || siteTitle)}
+    </p>
+    <p class="gh-footer-links">${footerLinks.join('<span class="sep">·</span>')}</p>
+    <p class="gh-footer-note">${escapeHtml(config.footerNote || '静态构建，托管于 GitHub Pages')}</p>
   </div>
 </footer>
+
 <script src="${withBase('/assets/js/site.js')}" defer></script>
 </body>
 </html>
@@ -191,96 +237,216 @@ ${content}
 /* 组件                                                                */
 /* ------------------------------------------------------------------ */
 
-function postListItem(post, withBase) {
-  return `<article class="post-item" data-search="${escapeHtml(
-    `${post.title} ${post.summary || ''} ${(post.tags || []).join(' ')}`
-  )}">
-  <div class="post-meta">
-    <time datetime="${isoDate(post.date)}">${formatShortDate(post.date)}</time>
-    <span class="dot" aria-hidden="true">·</span>
-    <span>${readingTime(post.body)} 分钟</span>
+function repoCard(paper, withBase) {
+  const topics = labelChips((paper.tags || []).slice(0, 3), withBase, { link: false });
+  const year = paper.year ? `<span class="repo-meta-item">${escapeHtml(paper.year)}</span>` : '';
+  const venue = paper.venue ? `<span class="repo-meta-item">${escapeHtml(paper.venue)}</span>` : '';
+
+  return `<article class="repo-card">
+  <div class="repo-card-head">
+    ${icon('repo', 'repo-icon')}
+    <h3 class="repo-name"><a href="${withBase(`/papers/${paper.slug}/`)}">${escapeHtml(
+    paper.title
+  )}</a></h3>
+    <span class="repo-pill">论文</span>
   </div>
-  <h3 class="post-title"><a href="${withBase(`/blog/${post.slug}/`)}">${escapeHtml(post.title)}</a></h3>
-  ${post.summary ? `<p class="post-summary">${escapeHtml(post.summary)}</p>` : ''}
-  ${tagChips(post.tags, withBase)}
+  ${paper.summary ? `<p class="repo-desc">${escapeHtml(paper.summary)}</p>` : ''}
+  ${topics}
+  <div class="repo-foot">
+    <span class="repo-meta-item"><span class="lang-dot" style="background:${tagColor(
+      (paper.tags || [])[0] || 'note'
+    )}"></span>${escapeHtml((paper.tags || [])[0] || '笔记')}</span>
+    ${venue}${year}
+    <a class="repo-link" href="${withBase(`/papers/${paper.slug}/`)}">阅读笔记 ${icon('arrow')}</a>
+  </div>
 </article>`;
 }
 
-function paperCard(paper, withBase, index) {
-  const meta = [paper.authors, paper.venue].filter(Boolean).join(' · ');
-  const links = [];
-  if (paper.pdf) links.push(`<a class="chip-link" href="${escapeHtml(paper.pdf)}" target="_blank" rel="noopener">PDF</a>`);
-  if (paper.arxiv) links.push(`<a class="chip-link" href="${escapeHtml(paper.arxiv)}" target="_blank" rel="noopener">arXiv</a>`);
-  if (paper.doi) links.push(`<a class="chip-link" href="https://doi.org/${escapeHtml(paper.doi)}" target="_blank" rel="noopener">DOI</a>`);
-  if (paper.code) links.push(`<a class="chip-link" href="${escapeHtml(paper.code)}" target="_blank" rel="noopener">代码</a>`);
-  links.push(`<a class="chip-link chip-link--ghost" href="${withBase(`/papers/${paper.slug}/`)}">阅读笔记</a>`);
-
-  return `<article class="paper-card" data-search="${escapeHtml(
-    `${paper.title} ${paper.authors || ''} ${paper.venue || ''} ${paper.year || ''} ${(paper.tags || []).join(' ')}`
+function postRow(post, withBase, index) {
+  const tags = post.tags || [];
+  return `<article class="list-row" data-search="${escapeHtml(
+    `${post.title} ${post.summary || ''} ${tags.join(' ')}`
   )}">
-  <div class="paper-index" aria-hidden="true">${String(index + 1).padStart(2, '0')}</div>
-  <div class="paper-body">
-    <div class="paper-facts">
-      ${paper.year ? `<span class="year">${escapeHtml(String(paper.year))}</span>` : ''}
-      ${meta ? `<span class="paper-meta">${escapeHtml(meta)}</span>` : ''}
+  <div class="list-row-main">
+    <h3 class="list-row-title">
+      ${icon('book', 'list-row-icon')}
+      <a href="${withBase(`/blog/${post.slug}/`)}">${escapeHtml(post.title)}</a>
+      ${index === 0 ? '<span class="pill pill--fresh">最新</span>' : ''}
+    </h3>
+    ${post.summary ? `<p class="list-row-desc">${escapeHtml(post.summary)}</p>` : ''}
+    <div class="list-row-meta">
+      ${tags
+        .slice(0, 3)
+        .map(
+          (tag) =>
+            `<a class="topic topic--sm" href="${withBase(
+              `/blog/?tag=${encodeURIComponent(tag)}`
+            )}"><span class="topic-dot" style="background:${tagColor(tag)}"></span>${escapeHtml(
+              tag
+            )}</a>`
+        )
+        .join('')}
+      <span class="list-row-dot">·</span>
+      <span>${readingTime(post.body)} 分钟</span>
     </div>
-    <h3 class="paper-title"><a href="${withBase(`/papers/${paper.slug}/`)}">${escapeHtml(paper.title)}</a></h3>
-    ${paper.summary ? `<p class="paper-summary">${escapeHtml(paper.summary)}</p>` : ''}
-    ${tagChips(paper.tags, withBase)}
-    <div class="paper-links">${links.join('')}</div>
+  </div>
+  <div class="list-row-side">
+    <time datetime="${isoDate(post.date)}">${formatShortDate(post.date)}</time>
   </div>
 </article>`;
+}
+
+function activityItem(item, withBase) {
+  return `<li class="activity-item">
+  <span class="activity-icon">${icon('book')}</span>
+  <div class="activity-body">
+    <a class="activity-title" href="${withBase(item.url)}">${escapeHtml(item.title)}</a>
+    <span class="activity-meta">${escapeHtml(item.type)} · ${formatShortDate(item.date)}</span>
+  </div>
+</li>`;
+}
+
+export function renderHeatmap(heat) {
+  const months = heat.months
+    .filter((month) => month.label)
+    .map(
+      (month) =>
+        `<span class="heat-month" style="width:${month.weeks * 14 - 3}px">${escapeHtml(month.label)}</span>`
+    )
+    .join('');
+
+  const weeks = heat.weeks
+    .map(
+      (week) =>
+        `<div class="heat-week">${week
+          .map(
+            (day) =>
+              `<span class="heat-cell" data-level="${day.level}"${
+                day.date ? ` title="${day.date} · ${day.count} 次贡献"` : ''
+              }></span>`
+          )
+          .join('')}</div>`
+    )
+    .join('');
+
+  return `<div class="heat">
+  <div class="heat-body">
+    <div class="heat-weekdays"><span>一</span><span>三</span><span>五</span></div>
+    <div class="heat-scroll">
+      <div class="heat-months">${months}</div>
+      <div class="heat-grid" role="img" aria-label="过去一年的贡献热力图，共 ${heat.total} 次">${weeks}</div>
+    </div>
+  </div>
+  <div class="heat-legend">
+    <span>更少</span>
+    ${[0, 1, 2, 3, 4]
+      .map((level) => `<span class="heat-cell" data-level="${level}"></span>`)
+      .join('')}
+    <span>更多</span>
+  </div>
+</div>`;
 }
 
 /* ------------------------------------------------------------------ */
 /* 页面                                                                */
 /* ------------------------------------------------------------------ */
 
-export function renderHome({ config, posts, papers }) {
+export function renderHome({ config, posts, papers, heat }) {
   const withBase = withBaseFactory(config.baseUrl);
-  const latest = posts.slice(0, 4);
-  const featured = papers.slice(0, 3);
+  const pinned = papers.slice(0, 4);
+  const recent = posts.slice(0, 6);
+  const allTags = [...new Set(posts.flatMap((post) => post.tags || []))].slice(0, 8);
+
+  const metaItems = [];
+  if (config.location) metaItems.push(`<li>${icon('location')}${escapeHtml(config.location)}</li>`);
+  if (config.email)
+    metaItems.push(
+      `<li>${icon('mail')}<a href="mailto:${escapeHtml(config.email)}">${escapeHtml(config.email)}</a></li>`
+    );
+  if (config.social?.github)
+    metaItems.push(
+      `<li>${icon('link')}<a href="${escapeHtml(config.social.github)}" rel="noopener" target="_blank">github.com/${escapeHtml(
+        String(config.handle || config.social.github.split('/').pop() || '')
+      )}</a></li>`
+    );
+  if (config.social?.scholar)
+    metaItems.push(
+      `<li>${icon('link')}<a href="${escapeHtml(config.social.scholar)}" rel="noopener" target="_blank">Google Scholar</a></li>`
+    );
 
   const content = `
-<section class="hero">
-  <p class="hero-eyebrow">${escapeHtml(config.role || '个人博客 · 文章与论文分享')}</p>
-  <h1 class="hero-title">${escapeHtml(config.headline || config.title)}</h1>
-  <p class="hero-lead">${escapeHtml(config.intro || config.description || '')}</p>
-  <div class="hero-actions">
-    <a class="button button--primary" href="${withBase('/blog/')}">阅读博客</a>
-    <a class="button" href="${withBase('/papers/')}">浏览论文</a>
-  </div>
-</section>
+<div class="profile">
+  <aside class="profile-side">
+    <div class="avatar-wrap">
+      <img class="avatar" src="${withBase(config.avatar || '/assets/avatar.svg')}" alt="${escapeHtml(
+    config.author || '头像'
+  )}" width="280" height="280">
+    </div>
+    <h1 class="profile-name">${escapeHtml(config.author || config.title || '')}</h1>
+    <p class="profile-handle">${escapeHtml(config.handle || '')}</p>
+    <p class="profile-bio">${escapeHtml(config.bio || config.intro || '')}</p>
+    <a class="btn btn--primary btn--block" href="${withBase('/blog/')}">阅读博客</a>
+    <p class="profile-stats">
+      <span>${icon('book')}<strong>${posts.length}</strong> 篇文章</span>
+      <span>${icon('repo')}<strong>${papers.length}</strong> 篇笔记</span>
+    </p>
+    <ul class="meta-list">${metaItems.join('')}</ul>
+    ${
+      allTags.length
+        ? `<div class="profile-tags"><h2>常用标签</h2>${labelChips(allTags, withBase, {
+            link: true,
+          })}</div>`
+        : ''
+    }
+  </aside>
 
-<section class="section">
-  <div class="section-head">
-    <h2>最新文章</h2>
-    <a class="section-more" href="${withBase('/blog/')}">全部文章 →</a>
-  </div>
-  <div class="post-list">
-    ${latest.map((post) => postListItem(post, withBase)).join('\n')}
-  </div>
-</section>
+  <div class="profile-main">
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">${icon('repo')}热门资料库</h2>
+        <a class="section-link" href="${withBase('/papers/')}">查看全部论文 ${icon('arrow')}</a>
+      </div>
+      <div class="repo-grid">
+        ${pinned.map((paper) => repoCard(paper, withBase)).join('\n')}
+      </div>
+    </section>
 
-<section class="section">
-  <div class="section-head">
-    <h2>论文分享</h2>
-    <a class="section-more" href="${withBase('/papers/')}">全部论文 →</a>
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title"><span class="heat-count">${heat.total}</span> 次贡献在过去一年里</h2>
+        <a class="section-link" href="${withBase('/blog/')}">查看全部文章 ${icon('arrow')}</a>
+      </div>
+      ${renderHeatmap(heat)}
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">${icon('calendar')}贡献活动</h2>
+      </div>
+      <ul class="activity">
+        ${recent
+          .map((post) => activityItem({ title: post.title, url: `/blog/${post.slug}/`, type: '文章', date: post.date }, withBase))
+          .join('\n')}
+      </ul>
+    </section>
   </div>
-  <div class="paper-list">
-    ${featured.map((paper, index) => paperCard(paper, withBase, index)).join('\n')}
-  </div>
-</section>
+</div>
 `;
 
-  return layout({ config, title: '', description: config.description, path: '/', content });
+  return layout({
+    config,
+    title: '',
+    description: config.description,
+    path: '/',
+    content,
+    bodyClass: 'page-home',
+  });
 }
 
 export function renderBlogIndex({ config, posts, allTags }) {
   const withBase = withBaseFactory(config.baseUrl);
   const years = [...new Set(posts.map((post) => isoDate(post.date).slice(0, 4)))].filter(Boolean);
 
-  // 按年份分组，组内保持时间倒序
   const grouped = years
     .map((year) => ({
       year,
@@ -288,16 +454,17 @@ export function renderBlogIndex({ config, posts, allTags }) {
     }))
     .filter((group) => group.items.length);
 
+  let index = 0;
+
   const content = `
-<header class="page-head">
-  <p class="page-eyebrow">博客</p>
-  <h1>全部文章</h1>
-  <p class="page-lead">共 ${posts.length} 篇。记录学习、实验与思考。</p>
+<header class="doc-head">
+  <h1 class="doc-title">${icon('book')}全部文章</h1>
+  <p class="doc-lead">共 ${posts.length} 篇。记录学习、实验与思考。</p>
 </header>
 
 <div class="toolbar">
-  <label class="search-box">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+  <label class="search-field">
+    ${icon('search')}
     <input type="search" id="filter-input" placeholder="搜索标题、摘要或标签…" autocomplete="off">
   </label>
   <div class="tag-filter" id="tag-filter">
@@ -314,8 +481,14 @@ ${grouped
   .map(
     (group) => `<section class="year-group">
   <h2 class="year-heading">${group.year}</h2>
-  <div class="post-list">
-    ${group.items.map((post) => postListItem(post, withBase)).join('\n')}
+  <div class="list">
+    ${group.items
+      .map((post) => {
+        const row = postRow(post, withBase, index);
+        index += 1;
+        return row;
+      })
+      .join('\n')}
   </div>
 </section>`
   )
@@ -334,28 +507,36 @@ ${grouped
 
 export function renderPost({ config, post, prev, next }) {
   const withBase = withBaseFactory(config.baseUrl);
-  const navLinks = `
-<nav class="post-nav" aria-label="上一篇下一篇">
-  ${prev ? `<a class="post-nav-item" href="${withBase(`/blog/${prev.slug}/`)}"><span class="post-nav-label">← 较新</span><span class="post-nav-title">${escapeHtml(prev.title)}</span></a>` : '<span></span>'}
-  ${next ? `<a class="post-nav-item post-nav-item--right" href="${withBase(`/blog/${next.slug}/`)}"><span class="post-nav-label">较旧 →</span><span class="post-nav-title">${escapeHtml(next.title)}</span></a>` : '<span></span>'}
+  const pager = `
+<nav class="pager" aria-label="上一篇下一篇">
+  ${
+    prev
+      ? `<a class="pager-item" href="${withBase(`/blog/${prev.slug}/`)}"><span class="pager-label">← 较新</span><span class="pager-title">${escapeHtml(prev.title)}</span></a>`
+      : '<span></span>'
+  }
+  ${
+    next
+      ? `<a class="pager-item pager-item--right" href="${withBase(`/blog/${next.slug}/`)}"><span class="pager-label">较旧 →</span><span class="pager-title">${escapeHtml(next.title)}</span></a>`
+      : '<span></span>'
+  }
 </nav>`;
 
   const content = `
-<article class="article">
-  <header class="article-head">
-    <a class="back-link" href="${withBase('/blog/')}">← 返回文章列表</a>
-    <h1 class="article-title">${escapeHtml(post.title)}</h1>
-    <div class="article-meta">
+<article class="doc">
+  <header class="doc-head">
+    <a class="crumb" href="${withBase('/blog/')}">${icon('book')}文章</a>
+    <h1 class="doc-title">${escapeHtml(post.title)}</h1>
+    <div class="doc-meta">
       <time datetime="${isoDate(post.date)}">${formatDate(post.date)}</time>
-      <span class="dot" aria-hidden="true">·</span>
+      <span class="sep">·</span>
       <span>${readingTime(post.body)} 分钟阅读</span>
     </div>
-    ${tagChips(post.tags, withBase)}
+    ${labelChips(post.tags, withBase)}
   </header>
-  <div class="prose">
+  <div class="markdown-body">
 ${post.html}
   </div>
-  ${navLinks}
+  ${pager}
 </article>
 `;
 
@@ -374,15 +555,14 @@ ${post.html}
 export function renderPapersIndex({ config, papers, allTags }) {
   const withBase = withBaseFactory(config.baseUrl);
   const content = `
-<header class="page-head">
-  <p class="page-eyebrow">论文</p>
-  <h1>论文与阅读笔记</h1>
-  <p class="page-lead">共 ${papers.length} 条。收录我读过的论文、可复现的实现与整理后的笔记。</p>
+<header class="doc-head">
+  <h1 class="doc-title">${icon('repo')}论文与阅读笔记</h1>
+  <p class="doc-lead">共 ${papers.length} 条。收录我读过的论文、可复现的实现与整理后的笔记。</p>
 </header>
 
 <div class="toolbar">
-  <label class="search-box">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+  <label class="search-field">
+    ${icon('search')}
     <input type="search" id="filter-input" placeholder="搜索标题、作者、会议或标签…" autocomplete="off">
   </label>
   <div class="tag-filter" id="tag-filter">
@@ -395,8 +575,8 @@ export function renderPapersIndex({ config, papers, allTags }) {
 
 <p class="empty-hint" id="empty-hint" hidden>没有匹配的论文，换个关键词试试。</p>
 
-<div class="paper-list">
-  ${papers.map((paper, index) => paperCard(paper, withBase, index)).join('\n')}
+<div class="repo-grid repo-grid--papers">
+  ${papers.map((paper) => repoCard(paper, withBase)).join('\n')}
 </div>
 `;
 
@@ -412,47 +592,54 @@ export function renderPapersIndex({ config, papers, allTags }) {
 
 export function renderPaper({ config, paper, siblings }) {
   const withBase = withBaseFactory(config.baseUrl);
-  const links = [];
-  if (paper.pdf) links.push(`<a class="button" href="${escapeHtml(paper.pdf)}" target="_blank" rel="noopener">PDF 原文</a>`);
-  if (paper.arxiv) links.push(`<a class="button" href="${escapeHtml(paper.arxiv)}" target="_blank" rel="noopener">arXiv</a>`);
-  if (paper.doi) links.push(`<a class="button" href="https://doi.org/${escapeHtml(paper.doi)}" target="_blank" rel="noopener">DOI</a>`);
-  if (paper.code) links.push(`<a class="button" href="${escapeHtml(paper.code)}" target="_blank" rel="noopener">代码</a>`);
+  const actions = [];
+  if (paper.pdf)
+    actions.push(`<a class="btn" href="${escapeHtml(paper.pdf)}" target="_blank" rel="noopener">PDF 原文</a>`);
+  if (paper.arxiv)
+    actions.push(`<a class="btn" href="${escapeHtml(paper.arxiv)}" target="_blank" rel="noopener">arXiv</a>`);
+  if (paper.doi)
+    actions.push(`<a class="btn" href="https://doi.org/${escapeHtml(paper.doi)}" target="_blank" rel="noopener">DOI</a>`);
+  if (paper.code)
+    actions.push(`<a class="btn" href="${escapeHtml(paper.code)}" target="_blank" rel="noopener">代码</a>`);
 
   const facts = [
     ['作者', paper.authors],
     ['发表', [paper.venue, paper.year].filter(Boolean).join(', ')],
-    ['标签', (paper.tags || []).join('、')],
   ].filter(([, value]) => value);
 
   const content = `
-<article class="article article--paper">
-  <header class="article-head">
-    <a class="back-link" href="${withBase('/papers/')}">← 返回论文列表</a>
-    <h1 class="article-title">${escapeHtml(paper.title)}</h1>
-    <dl class="paper-facts-list">
-      ${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${escapeHtml(String(value))}</dd></div>`).join('')}
-    </dl>
-    ${links.length ? `<div class="paper-actions">${links.join('')}</div>` : ''}
+<article class="doc">
+  <header class="doc-head">
+    <a class="crumb" href="${withBase('/papers/')}">${icon('repo')}论文</a>
+    <div class="doc-repo-head">
+      ${icon('repo', 'doc-repo-icon')}
+      <h1 class="doc-title">${escapeHtml(paper.title)}</h1>
+      <span class="repo-pill">论文</span>
+    </div>
+    ${paper.summary ? `<p class="doc-lead">${escapeHtml(paper.summary)}</p>` : ''}
+    ${labelChips(paper.tags, withBase, { link: false })}
+    ${actions.length ? `<div class="doc-actions">${actions.join('')}</div>` : ''}
   </header>
 
-  ${
-    paper.summary
-      ? `<div class="paper-abstract"><h2>一句话概括</h2><p>${escapeHtml(paper.summary)}</p></div>`
-      : ''
-  }
+  <dl class="facts">
+    ${facts.map(([label, value]) => `<div class="fact"><dt>${label}</dt><dd>${escapeHtml(String(value))}</dd></div>`).join('')}
+  </dl>
 
-  <div class="prose">
+  <div class="markdown-body">
 ${paper.html}
   </div>
 
   ${
     siblings.length
-      ? `<aside class="related"><h2>相关论文</h2><ul>${siblings
-          .map(
-            (item) =>
-              `<li><a href="${withBase(`/papers/${item.slug}/`)}">${escapeHtml(item.title)}</a> <span class="muted">${escapeHtml(String(item.year || ''))}</span></li>`
-          )
-          .join('')}</ul></aside>`
+      ? `<aside class="related">
+    <h2>${icon('repo')}相关笔记</h2>
+    <ul>${siblings
+      .map(
+        (item) =>
+          `<li><a href="${withBase(`/papers/${item.slug}/`)}">${escapeHtml(item.title)}</a><span class="muted">${escapeHtml(String(item.year || ''))}</span></li>`
+      )
+      .join('')}</ul>
+  </aside>`
       : ''
   }
 </article>
@@ -471,29 +658,35 @@ ${paper.html}
 
 export function renderAbout({ config, html, title }) {
   const content = `
-<article class="article">
-  <header class="article-head">
-    <p class="page-eyebrow">关于</p>
-    <h1 class="article-title">${escapeHtml(title || '关于我')}</h1>
+<article class="doc">
+  <header class="doc-head">
+    <a class="crumb" href="${withBaseFactory(config.baseUrl)('/')}">${icon('person')}关于</a>
+    <h1 class="doc-title">${escapeHtml(title || '关于我')}</h1>
   </header>
-  <div class="prose">
+  <div class="markdown-body">
 ${html}
   </div>
 </article>
 `;
-  return layout({ config, title: title || '关于', description: '关于这个站点与作者。', path: '/about/', content });
+  return layout({
+    config,
+    title: title || '关于',
+    description: '关于这个站点与作者。',
+    path: '/about/',
+    content,
+  });
 }
 
 export function render404({ config }) {
   const withBase = withBaseFactory(config.baseUrl);
   const content = `
-<section class="hero hero--small">
-  <p class="hero-eyebrow">404</p>
-  <h1 class="hero-title">这一页不存在</h1>
-  <p class="hero-lead">链接可能已经失效，或者文章被重命名了。</p>
-  <div class="hero-actions">
-    <a class="button button--primary" href="${withBase('/')}">回到首页</a>
-    <a class="button" href="${withBase('/blog/')}">看看博客</a>
+<section class="notfound">
+  <p class="notfound-code">404</p>
+  <h1 class="doc-title">这一页不存在</h1>
+  <p class="doc-lead">链接可能已经失效，或者文章被重命名了。</p>
+  <div class="doc-actions">
+    <a class="btn btn--primary" href="${withBase('/')}">回到首页</a>
+    <a class="btn" href="${withBase('/blog/')}">看看博客</a>
   </div>
 </section>
 `;
@@ -581,5 +774,3 @@ export function renderSearchIndex({ config, posts, papers }) {
   ];
   return `${JSON.stringify({ entries }, null, 2)}\n`;
 }
-
-export { MONTHS };

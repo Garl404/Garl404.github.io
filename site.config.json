@@ -1,24 +1,28 @@
 {
-  "title": "你的名字的笔记本",
-  "author": "你的名字",
-  "email": "you@example.com",
+  "title": "Cave_Code · 笔记本",
+  "author": "Cave_Code",
+  "handle": "Garl404",
+  "avatar": "/assets/avatar.svg",
+  "bio": "你好！这里记录我读过的论文、写过的代码，以及一些没想明白的问题。",
+  "location": "中国",
+  "email": "junjunhu49@gmail.com",
   "role": "个人博客 · 文章与论文分享",
   "headline": "把学到的东西写下来，然后公开。",
   "intro": "这里记录我的技术笔记、项目复盘和论文阅读。写作是最好的思考方式，公开是最好的坚持方式。",
-  "description": "一个用 GitHub Pages 免费托管的个人博客：技术文章、阅读笔记与论文分享。",
+  "description": "GitHub 风格的个人站点：技术文章、阅读笔记与论文分享。",
   "lang": "zh-CN",
-  "url": "https://yourname.github.io",
+  "url": "https://garl404.github.io",
   "baseUrl": "",
   "cname": "",
-  "footerNote": "由零依赖静态站点生成器构建，托管于 GitHub Pages。",
+  "footerNote": "静态构建 · GitHub Pages 托管",
   "nav": [
-    { "label": "首页", "path": "/" },
+    { "label": "概述", "path": "/" },
     { "label": "博客", "path": "/blog/" },
     { "label": "论文", "path": "/papers/" },
     { "label": "关于", "path": "/about/" }
   ],
   "social": {
-    "github": "https://github.com/yourname",
+    "github": "https://github.com/Garl404",
     "scholar": "",
     "orcid": ""
   }

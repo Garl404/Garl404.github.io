@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>用 GitHub Pages 免费托管一个博客：完整流程 · 你的名字的笔记本</title>
+<title>用 GitHub Pages 免费托管一个博客：完整流程 · Cave_Code · 笔记本</title>
 <meta name="description" content="从零开始：建仓库、打开 Pages、绑定域名，以及那些容易踩的坑。">
-<meta name="author" content="你的名字">
-<link rel="canonical" href="https://yourname.github.io/blog/github-pages-guide/">
-<meta property="og:site_name" content="你的名字的笔记本">
+<meta name="author" content="Cave_Code">
+<link rel="canonical" href="https://garl404.github.io/blog/github-pages-guide/">
+<meta property="og:site_name" content="Cave_Code · 笔记本">
 <meta property="og:type" content="article">
 <meta property="og:title" content="用 GitHub Pages 免费托管一个博客：完整流程">
 <meta property="og:description" content="从零开始：建仓库、打开 Pages、绑定域名，以及那些容易踩的坑。">
-<meta property="og:url" content="https://yourname.github.io/blog/github-pages-guide/">
+<meta property="og:url" content="https://garl404.github.io/blog/github-pages-guide/">
 <meta property="article:published_time" content="2026-11-18">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/css/style.css">
-<link rel="alternate" type="application/rss+xml" title="你的名字的笔记本" href="/feed.xml">
+<link rel="alternate" type="application/rss+xml" title="Cave_Code · 笔记本" href="/feed.xml">
 <script>
   (function () {
     try {
@@ -31,33 +31,44 @@
 </head>
 <body class="page-post">
 <a class="skip-link" href="#main">跳到正文</a>
-<header class="site-header">
-  <div class="container header-inner">
-    <a class="brand" href="/">
-      <span class="brand-mark" aria-hidden="true">你</span>
-      <span class="brand-text">你的名字的笔记本</span>
+<div class="ambient" aria-hidden="true"></div>
+
+<header class="gh-header">
+  <div class="gh-header-inner">
+    <a class="gh-brand" href="/" aria-label="Cave_Code · 笔记本 首页">
+      <img class="gh-mark" src="/assets/favicon.svg" alt="" width="24" height="24">
+      <span class="gh-brand-name">Cave_Code</span>
     </a>
-    <nav class="site-nav" aria-label="主导航"><a class="nav-link" href="/">首页</a><a class="nav-link is-active" href="/blog/" aria-current="page">博客</a><a class="nav-link" href="/papers/">论文</a><a class="nav-link" href="/about/">关于</a></nav>
-    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色模式">
-      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
-      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+
+    <nav class="gh-tabs" aria-label="主导航"><a class="gh-tab" href="/" title="概述" aria-label="概述"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 7.2 8 2.5l5.5 4.7M4 6.5V13h8V6.5"/></svg><span>概述</span></a><a class="gh-tab is-active" href="/blog/" title="博客" aria-label="博客" aria-current="page"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 3.5h4a2 2 0 0 1 2 2V13a1.6 1.6 0 0 0-1.6-1.6H3zM13 3.5H9a2 2 0 0 0-2 2V13a1.6 1.6 0 0 1 1.6-1.6H13z"/></svg><span>博客</span></a><a class="gh-tab" href="/papers/" title="论文" aria-label="论文"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 3.5h7l2 2v7h-9z"/><path d="M5.5 3.5v9M8 8h2.5"/></svg><span>论文</span></a><a class="gh-tab" href="/about/" title="关于" aria-label="关于"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="5.6" r="2.4"/><path d="M3.2 13.2c.5-2.2 2.4-3.5 4.8-3.5s4.3 1.3 4.8 3.5"/></svg><span>关于</span></a></nav>
+
+    <form class="gh-search" action="/blog/" method="get" role="search">
+      <svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7.2" cy="7.2" r="4.2"/><path d="m10.4 10.4 3 3"/></svg>
+      <input type="search" name="q" placeholder="搜索文章与论文" aria-label="搜索文章与论文" autocomplete="off">
+      <kbd>/</kbd>
+    </form>
+
+    <button class="icon-button theme-toggle" type="button" aria-label="切换深色模式">
+      <span class="icon-sun"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="3"/><path d="M8 1.8v1.4M8 12.8v1.4M1.8 8h1.4M12.8 8h1.4M3.6 3.6l1 1M11.4 11.4l1 1M12.4 3.6l-1 1M4.6 11.4l-1 1"/></svg></span>
+      <span class="icon-moon"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13 9.4A5.4 5.4 0 0 1 6.6 3 5.6 5.6 0 1 0 13 9.4z"/></svg></span>
     </button>
   </div>
 </header>
-<main id="main" class="container">
 
-<article class="article">
-  <header class="article-head">
-    <a class="back-link" href="/blog/">← 返回文章列表</a>
-    <h1 class="article-title">用 GitHub Pages 免费托管一个博客：完整流程</h1>
-    <div class="article-meta">
+<main id="main" class="page page-post">
+
+<article class="doc">
+  <header class="doc-head">
+    <a class="crumb" href="/blog/"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 3.5h4a2 2 0 0 1 2 2V13a1.6 1.6 0 0 0-1.6-1.6H3zM13 3.5H9a2 2 0 0 0-2 2V13a1.6 1.6 0 0 1 1.6-1.6H13z"/></svg>文章</a>
+    <h1 class="doc-title">用 GitHub Pages 免费托管一个博客：完整流程</h1>
+    <div class="doc-meta">
       <time datetime="2026-11-18">2026 年 11 月 18 日</time>
-      <span class="dot" aria-hidden="true">·</span>
+      <span class="sep">·</span>
       <span>2 分钟阅读</span>
     </div>
-    <ul class="tags"><li><a class="tag" href="/blog/?tag=%E6%95%99%E7%A8%8B">教程</a></li><li><a class="tag" href="/blog/?tag=GitHub">GitHub</a></li><li><a class="tag" href="/blog/?tag=%E9%9D%99%E6%80%81%E7%AB%99%E7%82%B9">静态站点</a></li></ul>
+    <div class="topics"><a class="topic" href="/blog/?tag=%E6%95%99%E7%A8%8B"><span class="topic-dot" style="background:#d29922"></span>教程</a><a class="topic" href="/blog/?tag=GitHub"><span class="topic-dot" style="background:#79c0ff"></span>GitHub</a><a class="topic" href="/blog/?tag=%E9%9D%99%E6%80%81%E7%AB%99%E7%82%B9"><span class="topic-dot" style="background:#bc8cff"></span>静态站点</a></div>
   </header>
-  <div class="prose">
+  <div class="markdown-body">
 <p>GitHub Pages 对公开仓库是完全免费的，限制也很宽松：<strong>1 GB 站点体积、每月 100 GB 流量、每小时 10 次构建</strong>。对个人博客来说，基本用不完。</p>
 <h2 id="三种常见做法">三种常见做法</h2>
 <div class="table-wrap"><table><thead><tr><th>做法</th><th>需要本地环境</th><th>优点</th><th>适合谁</th></tr></thead><tbody><tr><td>直接上传 HTML</td><td>不需要</td><td>最简单，改完即生效</td><td>想要一页个人主页</td></tr><tr><td>Jekyll（GitHub 内建）</td><td>不需要</td><td>写 Markdown 就行</td><td>不想碰前端</td></tr><tr><td>本地构建 + 上传产物</td><td>需要 Node</td><td>完全可控、可离线预览</td><td>想定制样式</td></tr></tbody></table></div>
@@ -79,20 +90,25 @@ CNAME www  用户名.github.io</code></pre>
 <p>值得。一年花在这上面的时间可能不到半小时，换来的是一个<strong>永久、可迁移、不会被算法折叠</strong>的写作空间。</p>
   </div>
   
-<nav class="post-nav" aria-label="上一篇下一篇">
-  <a class="post-nav-item" href="/blog/hello-world/"><span class="post-nav-label">← 较新</span><span class="post-nav-title">你好，世界</span></a>
-  <a class="post-nav-item post-nav-item--right" href="/blog/paper-note-workflow/"><span class="post-nav-label">较旧 →</span><span class="post-nav-title">我做论文阅读笔记的一套流程</span></a>
+<nav class="pager" aria-label="上一篇下一篇">
+  <a class="pager-item" href="/blog/hello-world/"><span class="pager-label">← 较新</span><span class="pager-title">你好，世界</span></a>
+  <a class="pager-item pager-item--right" href="/blog/paper-note-workflow/"><span class="pager-label">较旧 →</span><span class="pager-title">我做论文阅读笔记的一套流程</span></a>
 </nav>
 </article>
 
 </main>
-<footer class="site-footer">
-  <div class="container footer-inner">
-    <p>© 2026 你的名字。内容采用 CC BY-NC-SA 4.0 许可。</p>
-    <p class="footer-links"><a href="https://github.com/yourname" rel="noopener" target="_blank">GitHub</a><span aria-hidden="true">·</span><a href="mailto:you@example.com">邮箱</a><span aria-hidden="true">·</span><a href="/feed.xml">RSS</a></p>
-    <p class="footer-note">由零依赖静态站点生成器构建，托管于 GitHub Pages。</p>
+
+<footer class="gh-footer">
+  <div class="gh-footer-inner">
+    <p class="gh-footer-left">
+      <img class="footer-mark" src="/assets/favicon.svg" alt="" width="16" height="16">
+      © 2026 Cave_Code
+    </p>
+    <p class="gh-footer-links"><a href="https://github.com/Garl404" rel="noopener" target="_blank">GitHub</a><span class="sep">·</span><a href="/feed.xml">RSS</a><span class="sep">·</span><a href="mailto:junjunhu49@gmail.com">邮箱</a></p>
+    <p class="gh-footer-note">静态构建 · GitHub Pages 托管</p>
   </div>
 </footer>
+
 <script src="/assets/js/site.js" defer></script>
 </body>
 </html>

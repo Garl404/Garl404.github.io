@@ -194,6 +194,92 @@ function collectTags(items) {
   return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([tag]) => tag);
 }
 
+const DAY = 24 * 60 * 60 * 1000;
+
+function toUtcDate(value) {
+  const text = String(value || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return null;
+  const date = new Date(`${text}T00:00:00Z`);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function isoOf(date) {
+  return date.toISOString().slice(0, 10);
+}
+
+function heatLevel(count) {
+  if (count <= 0) return 0;
+  if (count === 1) return 1;
+  if (count === 2) return 2;
+  if (count <= 4) return 3;
+  return 4;
+}
+
+/**
+ * 生成「过去一年」的贡献热力图数据。
+ *
+ * 锚点取最新内容日期（而不是今天），这样同样的内容永远得到同样的产物，
+ * 构建结果可复现，git diff 里不会出现每天变化的噪音。
+ */
+function buildHeat({ posts, papers }) {
+  const counts = new Map();
+  const record = (value) => {
+    const date = toUtcDate(value);
+    if (!date) return;
+    const key = isoOf(date);
+    counts.set(key, (counts.get(key) || 0) + 1);
+  };
+
+  for (const post of posts) record(post.date);
+  for (const paper of papers) record(paper.date);
+
+  const known = [...counts.keys()].sort();
+  const anchor = known.length ? toUtcDate(known[known.length - 1]) : new Date();
+  anchor.setUTCHours(0, 0, 0, 0);
+
+  // 起点：对齐到周日；终点：对齐到周六，保证是完整的 53 周
+  const end = new Date(anchor.getTime() + (6 - anchor.getUTCDay()) * DAY);
+  const start = new Date(end.getTime() - (53 * 7 - 1) * DAY);
+
+  const weeks = [];
+  const months = [];
+  let total = 0;
+
+  for (let week = 0; week < 53; week++) {
+    const days = [];
+    for (let day = 0; day < 7; day++) {
+      const current = new Date(start.getTime() + (week * 7 + day) * DAY);
+      const key = isoOf(current);
+      const count = counts.get(key) || 0;
+      total += count;
+      days.push({ date: key, count, level: heatLevel(count) });
+    }
+    weeks.push(days);
+
+    const firstDay = days[0].date;
+    const monthIndex = Number(firstDay.slice(5, 7));
+    const last = months[months.length - 1];
+    if (last && last.month === monthIndex) {
+      last.weeks += 1;
+    } else {
+      months.push({ month: monthIndex, label: `${monthIndex}月`, weeks: 1 });
+    }
+  }
+
+  // 开头不完整、宽度不足的月份不显示标签
+  if (months.length > 1 && months[0].weeks < 2) {
+    months[1].weeks += months[0].weeks;
+    months.shift();
+  }
+
+  // 结尾只有一个月的尾巴时也留空，避免「12月」被挤成「12」
+  const tail = months[months.length - 1];
+  if (tail && tail.weeks < 2) tail.label = '';
+
+  return { weeks, months, total, start: isoOf(start), end: isoOf(end) };
+}
+
+
 async function main() {
   const started = Date.now();
   const config = await readConfig();
@@ -210,7 +296,10 @@ async function main() {
   await fs.mkdir(outDir, { recursive: true });
   await copyAssets();
 
-  await writePage('index.html', renderHome({ config, posts, papers }));
+  const heat = buildHeat({ posts, papers });
+  logger.info(`贡献热力图：${heat.start} → ${heat.end}，共 ${heat.total} 次`);
+
+  await writePage('index.html', renderHome({ config, posts, papers, heat }));
 
   await writePage(
     'blog',
