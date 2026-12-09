@@ -256,8 +256,11 @@ h4 {
 }
 
 .gh-mark {
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px var(--border), 0 0 18px -4px var(--accent);
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 6px;
+  box-shadow: 0 0 14px -4px var(--accent);
 }
 
 .gh-brand-name {
@@ -539,86 +542,16 @@ h4 {
   min-width: 0;
 }
 
-.avatar-wrap {
-  position: relative;
-  width: 100%;
-  max-width: 280px;
-  margin-bottom: 18px;
-}
-
-.avatar-wrap::before {
+/* 资料卡开头：没有头像，用一个短标识线做视觉起点 */
+.profile-side::before {
   content: "";
-  position: absolute;
-  inset: -14%;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 45%, var(--glow-a), transparent 68%);
-  filter: blur(10px);
-  opacity: 0.9;
-  pointer-events: none;
-}
-
-/* 头像：同一容器里放深浅两张图，按主题显示其中一张 */
-.avatar-stack {
-  position: relative;
-  display: inline-block;
-  width: var(--avatar-size, 24px);
-  height: var(--avatar-size, 24px);
-  flex: none;
-  vertical-align: middle;
-}
-
-.avatar-stack--profile {
   display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1;
+  width: 34px;
+  height: 3px;
+  margin-bottom: 18px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--purple));
 }
-
-.avatar-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
-  background: var(--surface);
-}
-
-.avatar-stack--profile .avatar-img {
-  box-shadow: 0 0 0 1px var(--border), 0 0 0 6px color-mix(in srgb, var(--surface) 70%, transparent),
-    0 22px 60px -30px var(--accent);
-}
-
-.avatar-img--dark {
-  display: none;
-}
-
-:root[data-theme="dark"] .avatar-img--light {
-  display: none;
-}
-
-:root[data-theme="dark"] .avatar-img--dark {
-  display: block;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root[data-theme="auto"] .avatar-img--light {
-    display: none;
-  }
-  :root[data-theme="auto"] .avatar-img--dark {
-    display: block;
-  }
-}
-
-@media (prefers-color-scheme: light) {
-  :root[data-theme="auto"] .avatar-img--light {
-    display: block;
-  }
-  :root[data-theme="auto"] .avatar-img--dark {
-    display: none;
-  }
-}
-
 .profile-name {
   font-size: 26px;
   font-weight: 600;
@@ -1877,7 +1810,9 @@ h4 {
 }
 
 .footer-mark {
-  border-radius: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
   opacity: 0.9;
 }
 
@@ -1921,16 +1856,10 @@ h4 {
 
   .profile-side {
     position: static;
-    display: grid;
-    grid-template-columns: 120px minmax(0, 1fr);
-    column-gap: 20px;
-    align-items: center;
   }
 
-  .avatar-wrap {
-    grid-row: span 2;
-    max-width: 120px;
-    margin-bottom: 0;
+  .profile-side::before {
+    margin-bottom: 14px;
   }
 
   .profile-name {
@@ -1940,17 +1869,6 @@ h4 {
   .profile-handle {
     font-size: 16px;
     margin-bottom: 6px;
-  }
-
-  .profile-bio,
-  .profile-stats,
-  .meta-list,
-  .profile-tags {
-    grid-column: 1 / -1;
-  }
-
-  .profile-bio {
-    margin-top: 14px;
   }
 
   .repo-grid {

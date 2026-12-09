@@ -99,39 +99,6 @@ function labelChips(tags = [], withBase = (p) => p, { link = true } = {}) {
 }
 
 /* ------------------------------------------------------------------ */
-/* 头像：深色 / 浅色两套图，按当前主题切换                              */
-/* ------------------------------------------------------------------ */
-
-const FALLBACK_AVATAR = '/assets/avatar.png';
-
-function avatarSources(config) {
-  const value = config.avatar;
-  if (value && typeof value === 'object') {
-    const fallback = value.light || value.dark || config.avatarIcon || FALLBACK_AVATAR;
-    return { light: value.light || fallback, dark: value.dark || fallback };
-  }
-  const single = value || FALLBACK_AVATAR;
-  return { light: single, dark: single };
-}
-
-/**
- * 头像（圆形）：同时输出深浅两张图，由 CSS 按 data-theme 切换。
- * --avatar-size 控制顶栏/页脚这类固定尺寸的场景；资料卡用 100% 宽度。
- */
-function avatarStack(config, { size = 24, className = '', alt = '' } = {}) {
-  const withBase = withBaseFactory(config.baseUrl);
-  const { light, dark } = avatarSources(config);
-  return `<span class="avatar-stack${className ? ` ${className}` : ''}" style="--avatar-size:${size}px">
-      <img class="avatar-img avatar-img--light" src="${withBase(
-        light
-      )}" alt="${escapeHtml(alt)}" width="${size}" height="${size}" decoding="async">
-      <img class="avatar-img avatar-img--dark" src="${withBase(
-        dark
-      )}" alt="" aria-hidden="true" width="${size}" height="${size}" decoding="async">
-    </span>`;
-}
-
-/* ------------------------------------------------------------------ */
 /* 布局                                                                */
 /* ------------------------------------------------------------------ */
 
@@ -210,8 +177,7 @@ ${publishedTime ? `<meta property="article:published_time" content="${escapeHtml
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="${withBase('/assets/avatar.png')}" type="image/png">
-<link rel="apple-touch-icon" href="${withBase('/assets/avatar.png')}">
+<link rel="icon" href="${withBase('/assets/favicon.svg')}" type="image/svg+xml">
 <link rel="stylesheet" href="${withBase('/assets/css/style.css')}">
 <link rel="alternate" type="application/rss+xml" title="${escapeHtml(siteTitle)}" href="${withBase('/feed.xml')}">
 <script>
@@ -231,7 +197,7 @@ ${extraHead}
 <header class="gh-header">
   <div class="gh-header-inner">
     <a class="gh-brand" href="${withBase('/')}" aria-label="${escapeHtml(siteTitle)} 首页">
-      ${avatarStack(config, { size: 24, className: 'gh-mark', alt: '' })}
+      <img class="gh-mark" src="${withBase('/assets/favicon.svg')}" alt="" width="22" height="22">
       <span class="gh-brand-name">${escapeHtml(config.author || siteTitle)}</span>
     </a>
 
@@ -257,7 +223,7 @@ ${content}
 <footer class="gh-footer">
   <div class="gh-footer-inner">
     <p class="gh-footer-left">
-      ${avatarStack(config, { size: 16, className: 'footer-mark', alt: '' })}
+      <img class="footer-mark" src="${withBase('/assets/favicon.svg')}" alt="" width="14" height="14">
       © ${new Date().getFullYear()} ${escapeHtml(config.author || siteTitle)}
     </p>
     <p class="gh-footer-links">${footerLinks.join('<span class="sep">·</span>')}</p>
@@ -450,13 +416,6 @@ export function renderHome({ config, posts, papers, files, heat, stats, activity
   const content = `
 <div class="profile">
   <aside class="profile-side">
-    <div class="avatar-wrap">
-      ${avatarStack(config, {
-        size: 280,
-        className: 'avatar-stack--profile',
-        alt: config.author || '头像',
-      })}
-    </div>
     <h1 class="profile-name">${escapeHtml(config.author || config.title || '')}</h1>
     <p class="profile-handle">${escapeHtml(config.handle || '')}</p>
     <p class="profile-bio">${escapeHtml(config.bio || config.intro || '')}</p>
