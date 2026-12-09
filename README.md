@@ -29,10 +29,10 @@
 - 文章列表是仓库列表的样式：标题、摘要、标签、右侧等宽字体日期
 - 正文排版对齐 GitHub Markdown：标题下划线、代码块、表格、引用
 
-**纯文字的品牌标识**
+**没有任何头像和图标**
 
-站内没有任何人像：顶栏和页脚用的是一个几何 logo（圆角方块 + 一道斜杠，即 `favicon.svg`），
-浏览器标签页图标也用它。想换成纯文字也可以，删掉 `<img class="gh-mark">` 那一行即可。
+顶栏只有站名（等宽字体），页脚只有版权行，正文里一个 `<img>` 都没有。
+浏览器标签页用一枚纯色块 `favicon.ico`，不想要就连 `<link rel="icon">` 那一行一起删掉。
 
 **贡献统计 = 文章 + 文件 + 迭代**
 
@@ -96,8 +96,7 @@ npm run check   # 检查断链和 meta
 | `nav` | 顶部标签 |
 | `social` | GitHub / Scholar / ORCID 链接 |
 
-**换 logo**：`src/assets/favicon.svg` 同时用作顶栏标识、页脚图标和浏览器标签页图标，
-改这一个文件就行。
+**标签页色块**：`src/assets/favicon.ico` 只出现在浏览器标签页上，页面里没有可见图标。
 
 ## 写文章
 
@@ -194,7 +193,7 @@ summary: 按主题整理的论文清单。
 │  └─ assets/
 │     ├─ css/ js/          # 样式与脚本
 │     ├─ files/            # 真正要下载的文件
-│     └─ favicon.svg       # 站点 logo（顶栏 / 页脚 / 标签页）
+│     └─ favicon.ico       # 浏览器标签页色块（页面中不可见）
 ├─ tools/                  # 预览服务器、脚手架、断链检查
 └─ docs/                   # 构建产物（Pages 直接托管）
 ```
@@ -306,4 +305,4 @@ jobs:
 ## 许可
 
 站点代码可自由使用；示例文章与笔记内容采用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh)。
-发布前请替换 `site.config.json`、`src/assets/favicon.svg`、`src/content/pages/about.md` 以及示例文章里的占位信息。
+发布前请替换 `site.config.json`、`src/content/pages/about.md` 以及示例文章里的占位信息。

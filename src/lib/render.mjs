@@ -177,7 +177,7 @@ ${publishedTime ? `<meta property="article:published_time" content="${escapeHtml
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="${withBase('/assets/favicon.svg')}" type="image/svg+xml">
+<link rel="icon" href="${withBase('/assets/favicon.ico')}" sizes="any">
 <link rel="stylesheet" href="${withBase('/assets/css/style.css')}">
 <link rel="alternate" type="application/rss+xml" title="${escapeHtml(siteTitle)}" href="${withBase('/feed.xml')}">
 <script>
@@ -197,7 +197,6 @@ ${extraHead}
 <header class="gh-header">
   <div class="gh-header-inner">
     <a class="gh-brand" href="${withBase('/')}" aria-label="${escapeHtml(siteTitle)} 首页">
-      <img class="gh-mark" src="${withBase('/assets/favicon.svg')}" alt="" width="22" height="22">
       <span class="gh-brand-name">${escapeHtml(config.author || siteTitle)}</span>
     </a>
 
@@ -223,7 +222,6 @@ ${content}
 <footer class="gh-footer">
   <div class="gh-footer-inner">
     <p class="gh-footer-left">
-      <img class="footer-mark" src="${withBase('/assets/favicon.svg')}" alt="" width="14" height="14">
       © ${new Date().getFullYear()} ${escapeHtml(config.author || siteTitle)}
     </p>
     <p class="gh-footer-links">${footerLinks.join('<span class="sep">·</span>')}</p>
