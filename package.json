@@ -9,6 +9,7 @@
     "build:drafts": "node src/build.mjs --drafts",
     "dev": "node tools/serve.mjs",
     "new": "node tools/new-post.mjs",
+    "deploy": "node tools/deploy.mjs",
     "check": "node tools/check-links.mjs"
   },
   "engines": {

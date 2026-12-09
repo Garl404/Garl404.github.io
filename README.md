@@ -202,30 +202,37 @@ summary: 按主题整理的论文清单。
 
 ## 部署到 GitHub Pages
 
-### 1. 建仓库
+**已经部署好了：**
 
-- 仓库名叫 `用户名.github.io` → 地址 `https://用户名.github.io/`
-- 其他名字（例如 `blog`）→ 地址 `https://用户名.github.io/blog/`，
+- 站点：<https://garl404.github.io/>
+- 仓库：<https://github.com/Garl404/Garl404.github.io>
+- Pages 配置：分支 `main`，目录 `/docs`，HTTPS 强制开启
+
+### 以后更新
+
+改完内容，一条命令：
+
+```bash
+npm run deploy     # 构建 → 提交 → 推送
+```
+
+它等价于手动执行：
+
+```bash
+npm run build
+git add -A && git commit -m "post: 新文章"
+git push
+```
+
+推送后 GitHub Pages 约 30～60 秒重新发布。产物里带着 `.nojekyll`，不会被 Jekyll 处理。
+
+### 换成别的仓库 / 子路径
+
+- 仓库若叫 `用户名.github.io` → 站点在根路径，`baseUrl` 留空
+- 其他名字（例如 `blog`）→ 站点在 `https://用户名.github.io/blog/`，
   这时要把 `site.config.json` 的 `baseUrl` 改成 `"/blog"`
-
-### 2. 推送
-
-```bash
-git remote add origin https://github.com/用户名/仓库名.git
-git push -u origin main
-```
-
-### 3. 打开 Pages
-
-**Settings → Pages**：Source 选 **Deploy from a branch**，Branch 选 **main**，目录选 **/docs**，保存。
-
-产物里已经带了 `.nojekyll`，Pages 会原样托管，不会被 Jekyll 处理。
-
-### 4. 以后更新
-
-```bash
-npm run build && git add -A && git commit -m "post: 新文章" && git push
-```
+- 建好仓库后在 **Settings → Pages** 里把 Source 设为 **Deploy from a branch**，
+  分支 `main`、目录 `/docs`
 
 ## 绑定自己的域名（可选）
 
