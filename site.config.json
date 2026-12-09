@@ -2,7 +2,11 @@
   "title": "Cave_Code · 笔记本",
   "author": "Cave_Code",
   "handle": "Garl404",
-  "avatar": "/assets/avatar.svg",
+  "avatar": {
+    "light": "/assets/avatar-light.png",
+    "dark": "/assets/avatar-dark.png"
+  },
+  "avatarIcon": "/assets/avatar.png",
   "bio": "你好！这里记录我读过的论文、写过的代码，以及一些没想明白的问题。",
   "location": "中国",
   "email": "junjunhu49@gmail.com",
@@ -19,6 +23,7 @@
     { "label": "概述", "path": "/" },
     { "label": "博客", "path": "/blog/" },
     { "label": "论文", "path": "/papers/" },
+    { "label": "文件", "path": "/files/" },
     { "label": "关于", "path": "/about/" }
   ],
   "social": {

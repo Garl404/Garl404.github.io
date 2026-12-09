@@ -68,6 +68,8 @@ const ICON_PATHS = {
   chevron: '<path d="m6 4 4 4-4 4"/>',
   calendar: '<rect x="2.5" y="3.5" width="11" height="10" rx="1.4"/><path d="M2.5 6.5h11M5.5 2.2v2.4M10.5 2.2v2.4"/>',
   commit: '<circle cx="8" cy="8" r="2.2"/><path d="M8 2v3.6M8 10.4V14"/>',
+  file: '<path d="M4 2.2h5l3 3v8.6H4z"/><path d="M9 2.2v3h3"/>',
+  download: '<path d="M8 2.6v7.6M4.9 7.2 8 10.3l3.1-3.1"/><path d="M2.9 12.6h10.2"/>',
 };
 
 function icon(name, className = '') {
@@ -97,6 +99,39 @@ function labelChips(tags = [], withBase = (p) => p, { link = true } = {}) {
 }
 
 /* ------------------------------------------------------------------ */
+/* 头像：深色 / 浅色两套图，按当前主题切换                              */
+/* ------------------------------------------------------------------ */
+
+const FALLBACK_AVATAR = '/assets/avatar.png';
+
+function avatarSources(config) {
+  const value = config.avatar;
+  if (value && typeof value === 'object') {
+    const fallback = value.light || value.dark || config.avatarIcon || FALLBACK_AVATAR;
+    return { light: value.light || fallback, dark: value.dark || fallback };
+  }
+  const single = value || FALLBACK_AVATAR;
+  return { light: single, dark: single };
+}
+
+/**
+ * 头像（圆形）：同时输出深浅两张图，由 CSS 按 data-theme 切换。
+ * --avatar-size 控制顶栏/页脚这类固定尺寸的场景；资料卡用 100% 宽度。
+ */
+function avatarStack(config, { size = 24, className = '', alt = '' } = {}) {
+  const withBase = withBaseFactory(config.baseUrl);
+  const { light, dark } = avatarSources(config);
+  return `<span class="avatar-stack${className ? ` ${className}` : ''}" style="--avatar-size:${size}px">
+      <img class="avatar-img avatar-img--light" src="${withBase(
+        light
+      )}" alt="${escapeHtml(alt)}" width="${size}" height="${size}" decoding="async">
+      <img class="avatar-img avatar-img--dark" src="${withBase(
+        dark
+      )}" alt="" aria-hidden="true" width="${size}" height="${size}" decoding="async">
+    </span>`;
+}
+
+/* ------------------------------------------------------------------ */
 /* 布局                                                                */
 /* ------------------------------------------------------------------ */
 
@@ -104,6 +139,7 @@ const TAB_ICONS = {
   '/': 'home',
   '/blog/': 'book',
   '/papers/': 'repo',
+  '/files/': 'file',
   '/about/': 'person',
 };
 
@@ -128,6 +164,7 @@ export function layout({
     { label: '概述', path: '/' },
     { label: '博客', path: '/blog/' },
     { label: '论文', path: '/papers/' },
+    { label: '文件', path: '/files/' },
     { label: '关于', path: '/about/' },
   ];
 
@@ -173,7 +210,8 @@ ${publishedTime ? `<meta property="article:published_time" content="${escapeHtml
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="${withBase('/assets/favicon.svg')}" type="image/svg+xml">
+<link rel="icon" href="${withBase('/assets/avatar.png')}" type="image/png">
+<link rel="apple-touch-icon" href="${withBase('/assets/avatar.png')}">
 <link rel="stylesheet" href="${withBase('/assets/css/style.css')}">
 <link rel="alternate" type="application/rss+xml" title="${escapeHtml(siteTitle)}" href="${withBase('/feed.xml')}">
 <script>
@@ -193,7 +231,7 @@ ${extraHead}
 <header class="gh-header">
   <div class="gh-header-inner">
     <a class="gh-brand" href="${withBase('/')}" aria-label="${escapeHtml(siteTitle)} 首页">
-      <img class="gh-mark" src="${withBase('/assets/favicon.svg')}" alt="" width="24" height="24">
+      ${avatarStack(config, { size: 24, className: 'gh-mark', alt: '' })}
       <span class="gh-brand-name">${escapeHtml(config.author || siteTitle)}</span>
     </a>
 
@@ -219,7 +257,7 @@ ${content}
 <footer class="gh-footer">
   <div class="gh-footer-inner">
     <p class="gh-footer-left">
-      <img class="footer-mark" src="${withBase('/assets/favicon.svg')}" alt="" width="16" height="16">
+      ${avatarStack(config, { size: 16, className: 'footer-mark', alt: '' })}
       © ${new Date().getFullYear()} ${escapeHtml(config.author || siteTitle)}
     </p>
     <p class="gh-footer-links">${footerLinks.join('<span class="sep">·</span>')}</p>
@@ -296,12 +334,20 @@ function postRow(post, withBase, index) {
 </article>`;
 }
 
+const KIND_ICONS = { 文章: 'book', 笔记: 'repo', 文件: 'file', 迭代: 'commit' };
+const KIND_CLASS = { 文章: 'post', 笔记: 'note', 文件: 'file', 迭代: 'commit' };
+
 function activityItem(item, withBase) {
+  const title = item.url
+    ? `<a class="activity-title" href="${withBase(item.url)}">${escapeHtml(item.title)}</a>`
+    : `<span class="activity-title">${escapeHtml(item.title)}</span>`;
+
   return `<li class="activity-item">
-  <span class="activity-icon">${icon('book')}</span>
+  <span class="activity-icon">${icon(KIND_ICONS[item.kind] || 'book')}</span>
   <div class="activity-body">
-    <a class="activity-title" href="${withBase(item.url)}">${escapeHtml(item.title)}</a>
-    <span class="activity-meta">${escapeHtml(item.type)} · ${formatShortDate(item.date)}</span>
+    ${title}
+    <span class="kind kind--${KIND_CLASS[item.kind] || 'post'}">${escapeHtml(item.kind)}</span>
+    <span class="activity-meta">${formatShortDate(item.date)}</span>
   </div>
 </li>`;
 }
@@ -319,22 +365,35 @@ export function renderHeatmap(heat) {
     .map(
       (week) =>
         `<div class="heat-week">${week
-          .map(
-            (day) =>
-              `<span class="heat-cell" data-level="${day.level}"${
-                day.date ? ` title="${day.date} · ${day.count} 次贡献"` : ''
-              }></span>`
-          )
+          .map((day) => {
+            if (!day.date) return '<span class="heat-cell" data-level="0"></span>';
+            const detail = day.kinds.length
+              ? `（${day.kinds.map(([kind, count]) => `${kind} ${count}`).join(' · ')}）`
+              : '';
+            const label = day.count
+              ? `${day.date} · ${day.count} 次贡献${detail}`
+              : `${day.date} · 没有贡献`;
+            return `<span class="heat-cell" data-level="${day.level}" title="${escapeHtml(
+              label
+            )}"></span>`;
+          })
           .join('')}</div>`
     )
     .join('');
+
+  const breakdown = Object.entries(heat.kindTotals)
+    .filter(([, count]) => count > 0)
+    .map(([kind, count]) => `${kind} ${count}`)
+    .join(' · ');
 
   return `<div class="heat">
   <div class="heat-body">
     <div class="heat-weekdays"><span>一</span><span>三</span><span>五</span></div>
     <div class="heat-scroll">
       <div class="heat-months">${months}</div>
-      <div class="heat-grid" role="img" aria-label="过去一年的贡献热力图，共 ${heat.total} 次">${weeks}</div>
+      <div class="heat-grid" role="img" aria-label="过去一年的贡献热力图，共 ${
+        heat.total
+      } 次${breakdown ? `：${breakdown}` : ''}">${weeks}</div>
     </div>
   </div>
   <div class="heat-legend">
@@ -344,18 +403,20 @@ export function renderHeatmap(heat) {
       .join('')}
     <span>更多</span>
   </div>
-</div>`;
+</div>
+${breakdown ? `<p class="heat-note">过去 53 周：${escapeHtml(breakdown)}</p>` : ''}`;
 }
 
 /* ------------------------------------------------------------------ */
 /* 页面                                                                */
 /* ------------------------------------------------------------------ */
 
-export function renderHome({ config, posts, papers, heat }) {
+export function renderHome({ config, posts, papers, files, heat, stats, activity }) {
   const withBase = withBaseFactory(config.baseUrl);
   const pinned = papers.slice(0, 4);
-  const recent = posts.slice(0, 6);
-  const allTags = [...new Set(posts.flatMap((post) => post.tags || []))].slice(0, 8);
+  const allTags = [
+    ...new Set([...posts, ...papers].flatMap((item) => item.tags || [])),
+  ].slice(0, 8);
 
   const metaItems = [];
   if (config.location) metaItems.push(`<li>${icon('location')}${escapeHtml(config.location)}</li>`);
@@ -374,22 +435,33 @@ export function renderHome({ config, posts, papers, heat }) {
       `<li>${icon('link')}<a href="${escapeHtml(config.social.scholar)}" rel="noopener" target="_blank">Google Scholar</a></li>`
     );
 
+  const statCells = [
+    ['文章', stats['文章'] || 0, 'book'],
+    ['笔记', stats['笔记'] || 0, 'repo'],
+    ['文件', stats['文件'] || 0, 'file'],
+    ['迭代', stats['迭代'] || 0, 'commit'],
+  ]
+    .map(
+      ([label, value, glyph]) =>
+        `<span>${icon(glyph)}<strong>${value}</strong> ${label}</span>`
+    )
+    .join('');
+
   const content = `
 <div class="profile">
   <aside class="profile-side">
     <div class="avatar-wrap">
-      <img class="avatar" src="${withBase(config.avatar || '/assets/avatar.svg')}" alt="${escapeHtml(
-    config.author || '头像'
-  )}" width="280" height="280">
+      ${avatarStack(config, {
+        size: 280,
+        className: 'avatar-stack--profile',
+        alt: config.author || '头像',
+      })}
     </div>
     <h1 class="profile-name">${escapeHtml(config.author || config.title || '')}</h1>
     <p class="profile-handle">${escapeHtml(config.handle || '')}</p>
     <p class="profile-bio">${escapeHtml(config.bio || config.intro || '')}</p>
     <a class="btn btn--primary btn--block" href="${withBase('/blog/')}">阅读博客</a>
-    <p class="profile-stats">
-      <span>${icon('book')}<strong>${posts.length}</strong> 篇文章</span>
-      <span>${icon('repo')}<strong>${papers.length}</strong> 篇笔记</span>
-    </p>
+    <p class="profile-stats">${statCells}</p>
     <ul class="meta-list">${metaItems.join('')}</ul>
     ${
       allTags.length
@@ -414,7 +486,7 @@ export function renderHome({ config, posts, papers, heat }) {
     <section class="section">
       <div class="section-head">
         <h2 class="section-title"><span class="heat-count">${heat.total}</span> 次贡献在过去一年里</h2>
-        <a class="section-link" href="${withBase('/blog/')}">查看全部文章 ${icon('arrow')}</a>
+        <a class="section-link" href="${withBase('/files/')}">上传的文件 ${icon('arrow')}</a>
       </div>
       ${renderHeatmap(heat)}
     </section>
@@ -422,11 +494,10 @@ export function renderHome({ config, posts, papers, heat }) {
     <section class="section">
       <div class="section-head">
         <h2 class="section-title">${icon('calendar')}贡献活动</h2>
+        <span class="section-hint">文章 · 文件 · 迭代</span>
       </div>
       <ul class="activity">
-        ${recent
-          .map((post) => activityItem({ title: post.title, url: `/blog/${post.slug}/`, type: '文章', date: post.date }, withBase))
-          .join('\n')}
+        ${activity.map((item) => activityItem(item, withBase)).join('\n')}
       </ul>
     </section>
   </div>
@@ -656,6 +727,109 @@ ${paper.html}
   });
 }
 
+export function renderFilesIndex({ config, files, allTags }) {
+  const withBase = withBaseFactory(config.baseUrl);
+
+  const rows = files
+    .map((file) => {
+      const href = file.href
+        ? file.href.startsWith('/')
+          ? withBase(file.href)
+          : file.href
+        : '';
+      const ext = (file.href.split('.').pop() || file.kind || 'FILE').slice(0, 5).toUpperCase();
+      const meta = [
+        `<span class="kind kind--file">${escapeHtml(file.kind)}</span>`,
+        file.size ? `<span>${escapeHtml(file.size)}</span>` : '',
+        file.date ? `<time datetime="${isoDate(file.date)}">${formatShortDate(file.date)}</time>` : '',
+        ...(file.tags || []).map(
+          (tag) =>
+            `<a class="topic topic--sm" href="${withBase(
+              `/files/?tag=${encodeURIComponent(tag)}`
+            )}"><span class="topic-dot" style="background:${tagColor(tag)}"></span>${escapeHtml(tag)}</a>`
+        ),
+      ]
+        .filter(Boolean)
+        .join('');
+
+      return `<article class="file-row" id="${escapeHtml(file.slug)}" data-search="${escapeHtml(
+        `${file.title} ${file.summary || ''} ${(file.tags || []).join(' ')}`
+      )}">
+    <span class="file-badge" aria-hidden="true">${escapeHtml(ext)}</span>
+    <div class="file-main">
+      <h3 class="file-title">${
+        href
+          ? `<a href="${escapeHtml(href)}">${escapeHtml(file.title)}</a>`
+          : escapeHtml(file.title)
+      }</h3>
+      ${file.summary ? `<p class="file-desc">${escapeHtml(file.summary)}</p>` : ''}
+      <div class="file-meta">${meta}</div>
+    </div>
+    ${
+      href
+        ? `<a class="btn btn--download" href="${escapeHtml(href)}" download>${icon('download')}下载</a>`
+        : '<span class="btn btn--disabled">未上传</span>'
+    }
+  </article>`;
+    })
+    .join('\n');
+
+  const content = `
+<header class="doc-head">
+  <h1 class="doc-title">${icon('file')}文件</h1>
+  <p class="doc-lead">共 ${files.length} 个。论文 PDF、幻灯片、数据集说明，以及各种不适合写成文章的附件。</p>
+</header>
+
+${
+  files.length
+    ? `<div class="toolbar">
+  <label class="search-field">
+    ${icon('search')}
+    <input type="search" id="filter-input" placeholder="搜索文件名或标签…" autocomplete="off">
+  </label>
+  ${
+    allTags.length
+      ? `<div class="tag-filter" id="tag-filter">
+    <button type="button" class="tag-pill is-active" data-tag="">全部</button>
+    ${allTags
+      .map((tag) => `<button type="button" class="tag-pill" data-tag="${escapeHtml(tag)}">${escapeHtml(tag)}</button>`)
+      .join('')}
+  </div>`
+      : ''
+  }
+</div>
+
+<p class="empty-hint" id="empty-hint" hidden>没有匹配的文件，换个关键词试试。</p>
+
+<div class="file-list">
+${rows}
+</div>`
+    : `<div class="empty-state">
+  <p>还没有上传任何文件。</p>
+  <p class="muted">把文件放到 <code>src/assets/files/</code>，然后在 <code>src/content/files/</code> 建一条记录，就能出现在这里。</p>
+</div>`
+}
+
+<aside class="files-help">
+  <h2>${icon('file')}怎么上传</h2>
+  <ol>
+    <li>把 PDF / PPT / ZIP 放进 <code>src/assets/files/</code></li>
+    <li>在 <code>src/content/files/</code> 新建一个 <code>.md</code>，写上 <code>title</code>、<code>date</code>、<code>kind</code>、<code>size</code> 和 <code>href</code></li>
+    <li>执行 <code>npm run build</code>，文件页和首页的贡献热力图会一起更新</li>
+  </ol>
+</aside>
+`;
+
+  return layout({
+    config,
+    title: '文件',
+    description: `文件下载，共 ${files.length} 个。`,
+    path: '/files/',
+    content,
+    bodyClass: 'page-files',
+  });
+}
+
 export function renderAbout({ config, html, title }) {
   const content = `
 <article class="doc">
@@ -752,7 +926,7 @@ ${urls}
 `;
 }
 
-export function renderSearchIndex({ config, posts, papers }) {
+export function renderSearchIndex({ config, posts, papers, files = [] }) {
   const withBase = withBaseFactory(config.baseUrl);
   const entries = [
     ...posts.map((post) => ({
@@ -770,6 +944,14 @@ export function renderSearchIndex({ config, posts, papers }) {
       date: String(paper.year || ''),
       summary: paper.summary || '',
       tags: paper.tags || [],
+    })),
+    ...files.map((file) => ({
+      type: '文件',
+      title: file.title,
+      url: withBase(`/files/#${file.slug}`),
+      date: isoDate(file.date),
+      summary: file.summary || '',
+      tags: file.tags || [],
     })),
   ];
   return `${JSON.stringify({ entries }, null, 2)}\n`;
